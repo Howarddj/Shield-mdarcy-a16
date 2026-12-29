@@ -76,22 +76,27 @@ done
 # shellcheck disable=SC1091
 source build/envsetup.sh
 breakfast foster || die "breakfast failed (device dependencies)"
-# --- kernel fixes (NVDEC power domain) ---
-# Applied on top of whatever Lineage kernel was synced; safe to rerun.
-kdir="$TOP/kernel/platform/kernel-6.12/vendor/nvidia/kernel"
-fork=https://github.com/Howarddj/android_kernel_nvidia_kernel
-[ -e "$kdir/.git" ] || die "kernel source not found in $kdir"
-git -C "$kdir" fetch -q "$fork" shield-nvdec || die "cannot fetch the patched kernel branch"
-for c in 77c7a33 72eac19; do
-    if git -C "$kdir" format-patch -1 --stdout "$c" | git -C "$kdir" apply --reverse --check >/dev/null 2>&1; then
-        echo "Kernel fix $c already present"
-    else
-        git -C "$kdir" cherry-pick "$c" || {
-            git -C "$kdir" cherry-pick --abort
-            die "kernel fix $c no longer applies to Lineage's kernel"
+# --- source patches ---
+# patches/<project path>/*.patch are applied to Lineage's own source, so no forks are needed.
+# Safe to rerun; a repo sync drops them again and this puts them back.
+[ -d "$here/patches" ] || die "patches/ not found next to this script; clone the whole repo"
+while IFS= read -r dir; do
+    proj="${dir#"$here"/patches/}"
+    [ -e "$TOP/$proj/.git" ] || die "no project $proj in $TOP for the patches in $dir"
+    for p in "$dir"/*.patch; do
+        # applied if its commit is there, or if it reverses cleanly
+        subj="$(git mailinfo /dev/null /dev/null < "$p" | sed -n 's/^Subject: //p')"
+        if { [ -n "$subj" ] && git -C "$TOP/$proj" log --format=%s -n 300 | grep -Fxq -- "$subj"; } ||
+            git -C "$TOP/$proj" apply --reverse --check "$p" >/dev/null 2>&1; then
+            echo "already applied: $proj $(basename "$p")"; continue
+        fi
+        git -C "$TOP/$proj" am -q -3 "$p" || {
+            git -C "$TOP/$proj" am --abort
+            die "$(basename "$p") no longer applies to $proj"
         }
-    fi
-done
+        echo "applied: $proj $(basename "$p")"
+    done
+done < <(find "$here/patches" -type f -name '*.patch' -printf '%h\n' | LC_ALL=C sort -u)
 
 # --- hardware video codec (Codec2) ---
 "$here/codec2/apply-codec2.sh" "$TOP" || die "codec2 setup failed"

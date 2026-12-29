@@ -8,7 +8,7 @@
 # Forks
 | Fork | Branch | State |
 |---|---|---|
-| [Howarddj/android_kernel_nvidia_kernel](https://github.com/Howarddj/android_kernel_nvidia_kernel) | shield-nvdec (from lineage-23.2_6.12) | NVDEC power fixes, 72eac19 |
+| [Howarddj/android_kernel_nvidia_kernel](https://github.com/Howarddj/android_kernel_nvidia_kernel) | shield-nvdec, shield-hdr | Not needed to build: NVDEC fixes are in patches/; HDR patch is in shield-a16-nvdec |
 | [Howarddj/vaapi-tegra-driver](https://github.com/Howarddj/vaapi-tegra-driver) | shield | Build fix, ffd0133 |
 | [Howarddj/android_device_nvidia_tegra-common](https://github.com/Howarddj/android_device_nvidia_tegra-common) | lineage-23.2 | Unchanged (38177fe) |
 
@@ -20,3 +20,5 @@
 # Third-party video stack (pinned, not forked)
 ThaMichie/Envideo, ThaMichie/android_external_ffmpeg, ThaMichie/android_external_ffmpeg_codec2 (see CODEC2.md).
 If any disappears the build breaks; forking all three would protect against that.
+
+The build uses no forks of ours. Changes to Lineage source live in `patches/<project path>/`.

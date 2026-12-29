@@ -25,3 +25,7 @@ This replaces the earlier idea of adding HEVC to the VA-API driver.
 | cmdbuf, relocs, syncpoint increments | channel submit with buffer table |
 | syncpoint wait | syncpoint wait ioctl |
 | get/set NVDEC clock rate | none in the UAPI: 4K performance risk |
+
+## Port status (2026-12-29)
+Done: see shield-a16-nvdec/ffmpeg-tegradrm. Differences from the plan table: user memory is bounced
+through GEM buffers (no import in TegraDRM); clock control is a no-op.

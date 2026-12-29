@@ -19,3 +19,5 @@
 - averne's FFmpeg nvtegra series has HEVC, but for NVIDIA's nvmap/nvhost interfaces.
 - antevens/tegra-va-driver is for Jetson Orin, so not directly usable.
 - No Android userspace for TegraDRM NVDEC found on Lineage's Gerrit (commit-message search).
+- Lineage 6.12 drm/tegra: NVDEC, VIC and NVJPG define no address-register check (is_addr_reg).
+- TegraDRM uAPI has no engine clock control and no user-memory import.

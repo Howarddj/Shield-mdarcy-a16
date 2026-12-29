@@ -6,3 +6,5 @@
 - android_kernel_nvidia_kernel 72eac19 (branch shield-nvdec): committed both power-domain fixes. pmc.o and a Tegra210 device tree compiled; not run on hardware.
 - vaapi-tegra-driver ffd0133 (branch shield): added missing include; native x86 build succeeds; not run.
 - Reviewed decoder sources and wrote DECODER.md: port averne FFmpeg nvtegra backend to TegraDRM.
+- 2026-12-29, shield-a16-nvdec 9455426: ported FFmpeg nvtegra to TegraDRM. ARM64 cross-build OK; x86 ASan run against a fake device OK (HEVC 8/10-bit, H.264, download). Untested on hardware; output pictures unverified.
+- Owner is getting a Shield for development (Shield TV Pro 2019, mdarcy).

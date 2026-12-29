@@ -15,3 +15,10 @@ BT.2020 also needs the composer to supply correctly converted pixels.
 ## Not done
 - 10-bit bypass: needs a packer (VIC or GPU shader), the packing layout, mode scaling and deep colour.
 - Composer support for these properties in drm_hwcomposer: not checked.
+
+## Composer check (LineageOS android_external_drm_hwcomposer-upstream 101076f)
+It handles HDR_OUTPUT_METADATA and Colorspace, but enables HDR only if, among other things, the
+primary plane has a DRM colour pipeline (and `vendor.hwc.drm.enable_color_pipeline` is set) and the
+CRTC has a gamma LUT. Lineage's 6.12 drm/tegra has neither. So the kernel patch alone will not give
+Android HDR output; HDR video should be expected to display as SDR. Routes: add those features to
+drm/tegra, or patch the composer. Neither is started.

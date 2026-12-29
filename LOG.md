@@ -11,3 +11,4 @@
 - 2026-12-29, this repo: build-shield-a16.sh now cherry-picks kernel fixes 77c7a33 and 72eac19 from the shield-nvdec branch after breakfast. Step tested twice on a kernel checkout; full script still never run.
 - 2026-12-29, android_kernel_nvidia_kernel 4f8b8def3 (shield-hdr): HDR metadata and BT.2020 signalling. Compile-tested only.
 - 2026-12-29, shield-a16-nvdec: cross-check of TegraDRM port against original nvhost code matched (8 cases, fake devices); HDR patch added to patches/.
+- 2026-12-29, this repo: FIRST-BOOT.md and tests/ (on-device NVDEC check). Script dry-run with a stand-in adb only.

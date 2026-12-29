@@ -6,6 +6,8 @@
 #   SHIELD_ONLY=codec2       build just the video codec package, to find errors quickly
 #   SHIELD_CODEC2=0          build without the hardware video codec
 #   SHIELD_GRALLOC=gbm_mesa  use the graphics allocator the codec was tested with (see CODEC2.md)
+#   SHIELD_REFERENCE=DIR     borrow git history from an existing Android tree (e.g. your Waydroid one) instead
+#                            of downloading it again. DIR must then stay where it is, or this tree breaks.
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 TOP="${1:-$HOME/android/lineage-23.2}"
@@ -25,20 +27,50 @@ fi
 git config --global user.name >/dev/null && git config --global user.email >/dev/null \
     || die "set git config --global user.name and user.email first"
 
+python3 -I -c 'import mako, yaml' 2>/dev/null && command -v meson >/dev/null && command -v glslangValidator >/dev/null \
+    || die "Mesa build tools missing: sudo pacman -S --needed meson glslang python-mako python-yaml"
+
+ref="${SHIELD_REFERENCE:-}"
+min_disk=350
+if [ -n "$ref" ]; then
+    ref="$(realpath -e "$ref")" || die "SHIELD_REFERENCE does not exist"
+    [ -d "$ref/.repo/project-objects" ] || die "$ref is not an Android source tree (no .repo/project-objects)"
+    [ ! -f "$ref/.repo/project-objects/LineageOS/android_build_make.git/shallow" ] \
+        || die "$ref is a shallow checkout; it cannot be borrowed from"
+    min_disk=250      # estimate: files and build output are not shared
+    # one capped compiler cache for both trees instead of two
+    [ -d "$ref/.ccache" ] && export CCACHE_DIR="${CCACHE_DIR:-$ref/.ccache}"
+fi
+min_disk="${MIN_FREE_GB:-$min_disk}"
+
 mkdir -p "$TOP" || die "cannot create $TOP"
 mem_gb=$(awk '/^(MemTotal|SwapTotal):/ {t+=$2} END {print int(t/1048576)}' /proc/meminfo)
 disk_gb=$(df -BG --output=avail "$TOP" | tail -1 | tr -dc '0-9')
 [ "$mem_gb" -ge 60 ] || die "RAM + swap is ${mem_gb} GB; LineageOS wants 64 GB. Add a swapfile."
 if [ ! -d "$TOP/.repo" ]; then
-    [ "$disk_gb" -ge 350 ] || die "only ${disk_gb} GB free in $TOP; allow at least 350 GB"
+    [ "$disk_gb" -ge "$min_disk" ] || die "only ${disk_gb} GB free in $TOP; allow at least $min_disk GB (MIN_FREE_GB overrides)"
 fi
 
 # --- source ---
 cd "$TOP" || die "cannot enter $TOP"
-[ -d .repo ] || repo init -u https://github.com/LineageOS/android.git -b lineage-23.2 --git-lfs --no-clone-bundle \
+[ -d .repo ] || repo init -u https://github.com/LineageOS/android.git -b lineage-23.2 --git-lfs --no-clone-bundle ${ref:+--reference="$ref"} \
     || die "repo init failed"
 mkdir -p .repo/local_manifests && cp "$here/codec2/shield-codec2.xml" .repo/local_manifests/ || die "cannot add local manifest"
 repo sync -c -j4 --no-clone-bundle --no-tags || die "repo sync failed (rerun to resume)"
+
+if [ -n "$ref" ] && ! grep -qs . .repo/project-objects/LineageOS/android_build_make.git/objects/info/alternates; then
+    echo "WARNING: this tree was not set up to borrow from $ref, so SHIELD_REFERENCE saves nothing here"
+fi
+
+# prebuilts/mesa-tools ships big libraries in pieces and joins them on first use, which fails on a
+# read-only source tree during the build (seen on the Android 17 Waydroid build). Join them now.
+for sum in prebuilts/mesa-tools/root/lib64/*.sha256; do
+    [ -f "$sum" ] || continue
+    lib="${sum%.sha256}"
+    [ -f "$lib" ] && continue
+    cat "$lib".part.* > "$lib.tmp" && [ "$(sha256sum "$lib.tmp" | cut -d' ' -f1)" = "$(cut -d' ' -f1 "$sum")" ] \
+        && mv "$lib.tmp" "$lib" || die "could not assemble $lib"
+done
 
 # --- device trees, kernel, vendor files ---
 # shellcheck disable=SC1091

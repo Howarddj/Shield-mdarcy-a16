@@ -41,3 +41,7 @@ so `avc:` lines are warnings, not blocks.
 ## Not included
 HDR display output (HDR.md); their VP9 profile 2 framework patch; NVDEC clock scaling; DRM playback.
 The FFmpeg service also registers audio decoders and ranks above Android's own.
+
+## Sharing source with the Waydroid tree
+`SHIELD_REFERENCE=<waydroid tree>` borrows git history only (checked-out files and build output are not
+shared). Keep the Waydroid tree in place afterwards. Tested on a toy repo, not on the real trees.

@@ -4,9 +4,9 @@
 | 1 | NVDEC power domain under NVJPG (kernel) | Patched and part-compiled; untested on hardware |
 | 2 | Build the current tree and boot it on the Shield | Not started (needs the owner's PC and Shield) |
 | 3 | Confirm tegra-drm registers NVDEC and it powers up | Not started |
-| 4 | Port FFmpeg nvtegra backend to the TegraDRM uAPI (see DECODER.md) | Ported; passes fake-device test; never run on hardware |
+| 4 | Port FFmpeg nvtegra backend to the TegraDRM uAPI (see DECODER.md) | Done but superseded by envideo (CODEC2.md) |
 | 5 | HEVC Main/Main10 decode | Not started |
-| 6 | Codec2 service for Android apps | Not started |
+| 6 | Codec2 service for Android apps | Wired into build script (CODEC2.md); never compiled or run |
 | 7 | HDR output: signalling patched (shield-hdr, compile only); 10-bit needs YUV420 bypass (HDR.md) | Part done |
 | 8 | Player using libplacebo for Dolby Vision reshaping, HDR10 output | Not started |
 | 9 | Open AI upscaler (shield-a16-upscaler): benchmark on Shield, train on video frames, hook video layers in SurfaceFlinger | Prototype; checked on PC only; not in the ROM |

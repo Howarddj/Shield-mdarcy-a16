@@ -16,3 +16,7 @@
 - LineageOS/android_device_nvidia_foster, t210-common, tegra-common, shield-common
 - LineageOS/android_device_mainline_common
 - LineageOS/android_kernel_nvidia_tegra-build, android_hardware_nvidia_t21x_lineage
+
+# Third-party video stack (pinned, not forked)
+ThaMichie/Envideo, ThaMichie/android_external_ffmpeg, ThaMichie/android_external_ffmpeg_codec2 (see CODEC2.md).
+If any disappears the build breaks; forking all three would protect against that.

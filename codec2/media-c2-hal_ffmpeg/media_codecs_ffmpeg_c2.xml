@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright (C) 2022 Michael Goffioul <michael.goffioul@gmail.com>
+            
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+                
+          http://www.apache.org/licenses/LICENSE-2.0
+            
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->         
+
+<MediaCodecs>
+    <Decoders>
+        <!-- audio codecs -->
+        <MediaCodec name="c2.ffmpeg.aac.decoder"    type="audio/mp4a-latm">
+            <Alias name="OMX.ffmpeg.aac.decoder" />
+            <Limit name="channel-count" max="8" />
+            <Limit name="sample-rate" ranges="8000-192000" />
+        </MediaCodec>
+        <MediaCodec name="c2.ffmpeg.ac3.decoder"    type="audio/ac3" >
+            <Alias name="OMX.ffmpeg.ac3.decoder" />
+            <Limit name="channel-count" max="8" />
+            <Limit name="sample-rate" ranges="8000-192000" />
+        </MediaCodec>
+        <MediaCodec name="c2.ffmpeg.alac.decoder"   type="audio/alac" >
+            <Alias name="OMX.ffmpeg.alac.decoder" />
+            <Limit name="channel-count" max="8" />
+            <Limit name="sample-rate" ranges="8000-192000" />
+        </MediaCodec>
+        <MediaCodec name="c2.ffmpeg.flac.decoder"   type="audio/flac" >
+            <Alias name="OMX.ffmpeg.flac.decoder" />
+            <Limit name="channel-count" max="8" />
+            <Limit name="sample-rate" ranges="8000-192000" />
+        </MediaCodec>
+        <MediaCodec name="c2.ffmpeg.mp2.decoder"    type="audio/mpeg-L2">
+            <Alias name="OMX.ffmpeg.mp2.decoder" />
+            <Limit name="channel-count" max="8" />
+            <Limit name="sample-rate" ranges="8000-192000" />
+        </MediaCodec>
+        <MediaCodec name="c2.ffmpeg.mp3.decoder"    type="audio/mpeg" >
+            <Alias name="OMX.ffmpeg.mp3.decoder" />
+            <Limit name="channel-count" max="8" />
+            <Limit name="sample-rate" ranges="8000-192000" />
+        </MediaCodec>
+        <MediaCodec name="c2.ffmpeg.vorbis.decoder" type="audio/vorbis" >
+            <Alias name="OMX.ffmpeg.vorbisac3.decoder" />
+            <Limit name="channel-count" max="8" />
+            <Limit name="sample-rate" ranges="8000-192000" />
+        </MediaCodec>
+
+        <!-- video codecs -->
+        <MediaCodec name="c2.ffmpeg.av1.decoder"   type="video/av01">
+            <Alias name="OMX.ffmpeg.av1.decoder" />
+            <Limit name="size" min="2x2" max="2048x2048" />
+            <Limit name="alignment" value="2x2" />
+            <Feature name="adaptive-playback" />
+        </MediaCodec>
+        <MediaCodec name="c2.ffmpeg.h263.decoder"   type="video/3gpp">
+            <Alias name="OMX.ffmpeg.h263.decoder" />
+            <Limit name="size" min="2x2" max="2048x2048" />
+            <Limit name="alignment" value="2x2" />
+            <Feature name="adaptive-playback" />
+        </MediaCodec>
+        <MediaCodec name="c2.ffmpeg.h264.decoder"   type="video/avc">
+            <Alias name="OMX.ffmpeg.h264.decoder" />
+            <Limit name="size" min="2x2" max="4080x4080" />
+            <Limit name="alignment" value="2x2" />
+            <Feature name="adaptive-playback" />
+        </MediaCodec>
+        <MediaCodec name="c2.ffmpeg.hevc.decoder"   type="video/hevc">
+            <Alias name="OMX.ffmpeg.hevc.decoder" />
+            <Limit name="size" min="2x2" max="4096x4096" />
+            <Limit name="alignment" value="2x2" />
+            <Feature name="adaptive-playback" />
+        </MediaCodec>
+        <MediaCodec name="c2.ffmpeg.mpeg2.decoder"  type="video/mpeg2">
+            <Alias name="OMX.ffmpeg.mpeg2.decoder" />
+            <Limit name="size" min="2x2" max="2048x2048" />
+            <Limit name="alignment" value="2x2" />
+            <Feature name="adaptive-playback" />
+        </MediaCodec>
+        <MediaCodec name="c2.ffmpeg.mpeg4.decoder"  type="video/mp4v-es">
+            <Alias name="OMX.ffmpeg.mpeg4.decoder" />
+            <Limit name="size" min="2x2" max="2048x2048" />
+            <Limit name="alignment" value="2x2" />
+            <Feature name="adaptive-playback" />
+        </MediaCodec>
+        <MediaCodec name="c2.ffmpeg.vp8.decoder"    type="video/x-vnd.on2.vp8">
+            <Alias name="OMX.ffmpeg.vp8.decoder" />
+            <Limit name="size" min="2x2" max="2048x2048" />
+            <Limit name="alignment" value="2x2" />
+            <Feature name="adaptive-playback" />
+        </MediaCodec>
+        <MediaCodec name="c2.ffmpeg.vp9.decoder"    type="video/x-vnd.on2.vp9">
+            <Alias name="OMX.ffmpeg.vp9.decoder" />
+            <Limit name="size" min="2x2" max="2048x2048" />
+            <Limit name="alignment" value="2x2" />
+            <Feature name="adaptive-playback" />
+        </MediaCodec>
+    </Decoders>
+    <Encoders>
+        <!-- NVENC (Tegra X1) through FFmpeg h264_envideo; the component is only listed where
+             the encoder opens. Limits as measured on the tablet: sizes 128x96 to 3840x2160,
+             rate within 2.4 % of the target in VBR and CBR, at most 18 fps at 3840x2160.
+             Pictures may be upright (an upright screen is 1800x2560), with no more blocks. -->
+        <MediaCodec name="c2.ffmpeg.h264.encoder"   type="video/avc">
+            <Limit name="size" min="128x96" max="3840x3840" />
+            <Limit name="block-count" range="1-32400" />
+            <Limit name="alignment" value="2x2" />
+            <Limit name="block-size" value="16x16" />
+            <Limit name="blocks-per-second" range="1-583200" />
+            <Limit name="bitrate" range="4096-20000000" />
+            <Limit name="quality" range="0-100" default="80" />
+            <Limit name="performance-point-1280x720" value="60" />
+            <Limit name="performance-point-1920x1080" value="30" />
+            <Feature name="bitrate-modes" value="VBR,CBR,CQ" />
+        </MediaCodec>
+        <!-- NVENC VP8 (Tegra X1) through FFmpeg vp8_envideo. Measured on the tablet (lambdas 32):
+             640x360 122 fps, 1280x720 58 fps, 1920x1080 29.7 fps through the CPU input path;
+             rate within 3 % of the target in VBR and CBR. Constant quality is not declared.
+             blocks-per-second: 1920x1088 at 29 fps (8160 macroblocks x 29). -->
+        <MediaCodec name="c2.ffmpeg.vp8.encoder"    type="video/x-vnd.on2.vp8">
+            <Limit name="size" min="128x96" max="1920x1088" />
+            <Limit name="alignment" value="2x2" />
+            <Limit name="block-size" value="16x16" />
+            <Limit name="blocks-per-second" range="1-236640" />
+            <Limit name="bitrate" range="4096-20000000" />
+            <Limit name="performance-point-640x360" value="60" />
+            <Limit name="performance-point-1280x720" value="30" />
+            <Limit name="performance-point-1920x1080" value="24" />
+            <Feature name="bitrate-modes" value="VBR,CBR" />
+        </MediaCodec>
+        <!-- NVENC HEVC (Tegra X1) through FFmpeg hevc_envideo, Main profile. Measured on the tablet
+             through this service: 1280x720 110 fps, 1920x1080 46 fps, 3840x2160 15.7 fps; CBR within
+             1 % of the target, VBR 3 to 24 % over it, and at 256 kbit/s (640x360) 652 kbit/s.
+             Constant quality is not declared. blocks-per-second: 3840x2160 at 15 fps (32400 x 15). -->
+        <MediaCodec name="c2.ffmpeg.hevc.encoder"   type="video/hevc">
+            <Limit name="size" min="96x96" max="4096x4096" />
+            <Limit name="block-count" range="1-36864" />
+            <Limit name="alignment" value="2x2" />
+            <Limit name="block-size" value="16x16" />
+            <Limit name="blocks-per-second" range="1-486000" />
+            <Limit name="bitrate" range="256000-20000000" />
+            <Limit name="performance-point-1280x720" value="60" />
+            <Limit name="performance-point-1920x1080" value="30" />
+            <Feature name="bitrate-modes" value="VBR,CBR" />
+        </MediaCodec>
+    </Encoders>
+</MediaCodecs>

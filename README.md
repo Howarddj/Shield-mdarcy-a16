@@ -14,4 +14,5 @@ True Dolby Vision output and AI upscaling are **not** goals: stock firmware prov
 | [DECODER.md](DECODER.md) | Decoder review and porting plan |
 | [HDR.md](HDR.md) | HDR output findings |
 | [FIRST-BOOT.md](FIRST-BOOT.md) | Flashing and first tests |
+| [CODEC2.md](CODEC2.md) | Hardware video codec: build and debug |
 | `build-shield-a16.sh` | Builds the unmodified tree; needs about 64 GB RAM+swap and 350 GB disk. Syntax-checked only |

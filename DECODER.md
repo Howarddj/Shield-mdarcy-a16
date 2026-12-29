@@ -29,3 +29,5 @@ This replaces the earlier idea of adding HEVC to the VA-API driver.
 ## Port status (2026-12-29)
 Done: see shield-a16-nvdec/ffmpeg-tegradrm. Differences from the plan table: user memory is bounced
 through GEM buffers (no import in TegraDRM); clock control is a no-op.
+
+Update: the image now uses ThaMichie/envideo instead of this port (CODEC2.md).

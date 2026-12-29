@@ -1,0 +1,141 @@
+From aeb3b948548cbe05c50277eaae332188da3923bb Mon Sep 17 00:00:00 2001
+From: ThaMichie <2065156+ThaMichie@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 08:34:44 +0100
+Subject: [PATCH 3/3] gbm_mesa: map linear buffers through their dma-buf
+
+gbm_mesa mapped every buffer with gbm_bo_map(). For Mesa that is a
+transfer map: it may hand out a staging copy and write it back with the
+GPU at unmap. For CPU-written video frames on Tegra (nouveau) that was
+slow: 1080p decodes through CPU-written buffers ran at about half the
+frame rate of minigbm's dumb backend. It also left the backend without
+bo_invalidate and bo_flush, so nothing ordered a CPU writer in one
+process against a reader in another.
+
+Map linear buffers the way minigbm's other backends do: mmap() of the
+buffer's own dma-buf, with bo_invalidate and bo_flush bracketing the
+CPU access with DMA_BUF_IOCTL_SYNC, which also waits for pending GPU and
+decoder writes. Tiled buffers, and a failed mmap, keep gbm_bo_map().
+
+Change-Id: I3b40a925bb0a4db2fa56fe0bcf7de6f454b44a97
+---
+ gbm_mesa_driver/gbm_mesa_driver.cpp    |  2 +
+ gbm_mesa_driver/gbm_mesa_internals.cpp | 56 ++++++++++++++++++++++++++
+ gbm_mesa_driver/gbm_mesa_internals.h   |  2 +
+ 3 files changed, 60 insertions(+)
+
+diff --git a/gbm_mesa_driver/gbm_mesa_driver.cpp b/gbm_mesa_driver/gbm_mesa_driver.cpp
+index 3fa950e..ecfaf29 100644
+--- a/gbm_mesa_driver/gbm_mesa_driver.cpp
++++ b/gbm_mesa_driver/gbm_mesa_driver.cpp
+@@ -33,6 +33,8 @@ struct backend backend_gbm_mesa = {
+ 	.bo_import = gbm_mesa_bo_import,
+ 	.bo_map = gbm_mesa_bo_map,
+ 	.bo_unmap = gbm_mesa_bo_unmap,
++	.bo_invalidate = gbm_mesa_bo_invalidate,
++	.bo_flush = gbm_mesa_bo_flush,
+ 	.bo_get_plane_fd = gbm_mesa_bo_get_plane_fd,
+ 	.bo_get_map_stride = gbm_mesa_bo_get_map_stride,
+ 	.resolve_format_and_use_flags = gbm_mesa_resolve_format_and_use_flags,
+diff --git a/gbm_mesa_driver/gbm_mesa_internals.cpp b/gbm_mesa_driver/gbm_mesa_internals.cpp
+index f92b577..a91efae 100644
+--- a/gbm_mesa_driver/gbm_mesa_internals.cpp
++++ b/gbm_mesa_driver/gbm_mesa_internals.cpp
+@@ -43,6 +43,7 @@ extern "C" {
+ #include <stdlib.h>
+ #include <string.h>
+ #include <string>
++#include <sys/ioctl.h>
+ #include <sys/mman.h>
+ #include <sys/stat.h>
+ #include <sys/sysmacros.h>
+@@ -503,6 +504,35 @@ int gbm_mesa_bo_get_plane_fd(struct bo *bo, size_t plane)
+ 	return dup(((GbmMesaBoPriv *)bo->priv)->fds[plane].Get());
+ }
+ 
++/* vma->priv of a buffer mapped through its dma-buf rather than gbm_bo_map() */
++static char gbm_mesa_direct_map;
++
++static int gbm_mesa_bo_sync(struct bo *bo, struct mapping *mapping, bool start)
++{
++	if (mapping->vma->priv != &gbm_mesa_direct_map)
++		return 0;
++
++	struct dma_buf_sync args = {};
++	args.flags = start ? DMA_BUF_SYNC_START : DMA_BUF_SYNC_END;
++	if (mapping->vma->map_flags & BO_MAP_READ)
++		args.flags |= DMA_BUF_SYNC_READ;
++	if (mapping->vma->map_flags & BO_MAP_WRITE)
++		args.flags |= DMA_BUF_SYNC_WRITE;
++
++	auto priv = (GbmMesaBoPriv *)bo->priv;
++	return ioctl(priv->fds[0].Get(), DMA_BUF_IOCTL_SYNC, &args) ? -errno : 0;
++}
++
++int gbm_mesa_bo_invalidate(struct bo *bo, struct mapping *mapping)
++{
++	return gbm_mesa_bo_sync(bo, mapping, true);
++}
++
++int gbm_mesa_bo_flush(struct bo *bo, struct mapping *mapping)
++{
++	return gbm_mesa_bo_sync(bo, mapping, false);
++}
++
+ void *gbm_mesa_bo_map(struct bo *bo, struct vma *vma, uint32_t map_flags)
+ {
+ 	auto drv = gbm_mesa_get_or_init_driver(bo->drv, true);
+@@ -515,6 +545,27 @@ void *gbm_mesa_bo_map(struct bo *bo, struct vma *vma, uint32_t map_flags)
+ 
+ 	void *buf = MAP_FAILED;
+ 
++	/*
++	 * Linear buffers are mapped through their own dma-buf, as minigbm's other
++	 * backends do, not through gbm_bo_map(). Mesa's transfer map works on a
++	 * copy (a staging buffer it writes back with the GPU at unmap), which is
++	 * slow for CPU-written video frames and gives no ordering between
++	 * processes: a reader in another process could map the buffer before the
++	 * writer's copy-back landed. bo_invalidate and bo_flush bracket the CPU
++	 * access with DMA_BUF_IOCTL_SYNC, which also waits for pending GPU and
++	 * decoder writes.
++	 */
++	if (bo->meta.format_modifier == DRM_FORMAT_MOD_LINEAR) {
++		buf = mmap(nullptr, vma->length, drv_get_prot(map_flags), MAP_SHARED,
++			   priv->fds[0].Get(), 0);
++		if (buf != MAP_FAILED) {
++			vma->priv = &gbm_mesa_direct_map;
++			return buf;
++		}
++		drv_loge("gbm_mesa: dma-buf mmap failed (%s), using gbm_bo_map\n",
++			 strerror(errno));
++	}
++
+ 	uint32_t s_format = bo->meta.format;
+ 	int s_width = bo->meta.width;
+ 	int s_height = bo->meta.height;
+@@ -533,6 +584,11 @@ int gbm_mesa_bo_unmap(struct bo *bo, struct vma *vma)
+ 	auto drv = gbm_mesa_get_or_init_driver(bo->drv, true);
+ 	auto wr = drv->wrapper;
+ 
++	if (vma->priv == &gbm_mesa_direct_map) {
++		vma->priv = nullptr;
++		return munmap(vma->addr, vma->length);
++	}
++
+ 	auto priv = (GbmMesaBoPriv *)bo->priv;
+ 	assert(priv->gbm_bo != nullptr);
+ 	assert(vma->priv != nullptr);
+diff --git a/gbm_mesa_driver/gbm_mesa_internals.h b/gbm_mesa_driver/gbm_mesa_internals.h
+index 4a8ac9d..3d0761e 100644
+--- a/gbm_mesa_driver/gbm_mesa_internals.h
++++ b/gbm_mesa_driver/gbm_mesa_internals.h
+@@ -48,5 +48,7 @@ int gbm_mesa_bo_destroy(struct bo *bo);
+ uint32_t gbm_mesa_bo_get_map_stride(struct bo *bo);
+ void *gbm_mesa_bo_map(struct bo *bo, struct vma *vma, uint32_t map_flags);
+ int gbm_mesa_bo_unmap(struct bo *bo, struct vma *vma);
++int gbm_mesa_bo_invalidate(struct bo *bo, struct mapping *mapping);
++int gbm_mesa_bo_flush(struct bo *bo, struct mapping *mapping);
+ 
+ int gbm_mesa_bo_get_plane_fd(struct bo *bo, size_t plane);
+-- 
+2.43.0
+

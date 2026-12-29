@@ -13,3 +13,4 @@
 - 2026-12-29, shield-a16-nvdec: cross-check of TegraDRM port against original nvhost code matched (8 cases, fake devices); HDR patch added to patches/.
 - 2026-12-29, this repo: FIRST-BOOT.md and tests/ (on-device NVDEC check). Script dry-run with a stand-in adb only.
 - 2026-12-29, shield-a16-upscaler 2255346: new repo. Two small 2x luma networks, GLES 3.1 compute shaders, mpv shader, arm64 benchmark. Shaders match the models on Mesa llvmpipe (under 1 level in 255); arm64 build compiles. PSNR gain over bicubic on two photos is 0.1-0.5 dB. Never run on a Shield; speed unknown.
+- 2026-12-29, this repo: codec2/ integration, CODEC2.md, build script options. Tested: script syntax, XML parse, apply-codec2.sh on real 23.2 device trees (both allocator modes, reruns, removal), pinned commits fetch. Untested: any Android compile, the build script end to end, hardware.

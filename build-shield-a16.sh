@@ -2,10 +2,15 @@
 # LineageOS 23.2 (Android 16) Android TV build for Shield TV Pro 2019 (mdarcy), via the "foster" tree.
 # Experimental: there are no official 23.2 builds for this device and this script has not been run end to end.
 # Dolby Vision and AI upscaling do NOT work on these images (both need a locked bootloader).
-# Usage: ./build-shield-a16.sh [source-dir]     (builds only, never flashes)
+# Usage: ./build-shield-a16.sh [source-dir]     (builds only, never flashes; run from a clone of the repo)
+#   SHIELD_ONLY=codec2       build just the video codec package, to find errors quickly
+#   SHIELD_CODEC2=0          build without the hardware video codec
+#   SHIELD_GRALLOC=gbm_mesa  use the graphics allocator the codec was tested with (see CODEC2.md)
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 TOP="${1:-$HOME/android/lineage-23.2}"
+here="$(cd "$(dirname "$0")" && pwd)"
+[ -f "$here/codec2/apply-codec2.sh" ] || die "codec2/ not found next to this script; clone the whole repo"
 
 # --- preflight ---
 missing=()
@@ -32,6 +37,7 @@ fi
 cd "$TOP" || die "cannot enter $TOP"
 [ -d .repo ] || repo init -u https://github.com/LineageOS/android.git -b lineage-23.2 --git-lfs --no-clone-bundle \
     || die "repo init failed"
+mkdir -p .repo/local_manifests && cp "$here/codec2/shield-codec2.xml" .repo/local_manifests/ || die "cannot add local manifest"
 repo sync -c -j4 --no-clone-bundle --no-tags || die "repo sync failed (rerun to resume)"
 
 # --- device trees, kernel, vendor files ---
@@ -55,12 +61,21 @@ for c in 77c7a33 72eac19; do
     fi
 done
 
+# --- hardware video codec (Codec2) ---
+"$here/codec2/apply-codec2.sh" "$TOP" || die "codec2 setup failed"
+
 # Downloads NVIDIA's own firmware packages listed in the trees and extracts the needed files.
 ./device/nvidia/foster/extract-files.sh || die "vendor file extraction failed"
 
 # --- build ---
 export USE_CCACHE=1 CCACHE_EXEC=/usr/bin/ccache
 ccache -M 50G >/dev/null
+if [ "${SHIELD_ONLY:-}" = codec2 ]; then
+    [ "${SHIELD_CODEC2:-1}" != 0 ] || die "SHIELD_ONLY=codec2 needs the codec enabled"
+    m com.android.hardware.media.c2.ffmpeg || die "codec build failed"
+    echo "Codec package built. Run again without SHIELD_ONLY for the full image."
+    exit 0
+fi
 brunch foster || die "build failed"
 
 out="$TOP/out/target/product/foster"

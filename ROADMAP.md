@@ -9,6 +9,6 @@
 | 6 | Codec2 service for Android apps | Wired into build script (CODEC2.md); never compiled or run |
 | 7 | HDR output: signalling patched (shield-hdr, compile only); 10-bit needs YUV420 bypass (HDR.md) | Part done |
 | 8 | Player using libplacebo for Dolby Vision reshaping, HDR10 output | Not started |
-| 9 | Open AI upscaler (shield-a16-upscaler): benchmark on Shield, train on video frames, hook video layers in SurfaceFlinger | Prototype; checked on PC only; not in the ROM |
+| 9 | Open AI upscaler (shield-a16-upscaler): benchmark on Shield, try a larger network, hook video layers in SurfaceFlinger | Trained on video frames; small gain on compressed video; not in the ROM |
 
 Item 7 may also need changes in the display composer (drm_hwcomposer); not yet checked.

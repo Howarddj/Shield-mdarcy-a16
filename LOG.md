@@ -9,3 +9,5 @@
 - 2026-12-29, shield-a16-nvdec 9455426: ported FFmpeg nvtegra to TegraDRM. ARM64 cross-build OK; x86 ASan run against a fake device OK (HEVC 8/10-bit, H.264, download). Untested on hardware; output pictures unverified.
 - Owner is getting a Shield for development (Shield TV Pro 2019, mdarcy).
 - 2026-12-29, this repo: build-shield-a16.sh now cherry-picks kernel fixes 77c7a33 and 72eac19 from the shield-nvdec branch after breakfast. Step tested twice on a kernel checkout; full script still never run.
+- 2026-12-29, android_kernel_nvidia_kernel 4f8b8def3 (shield-hdr): HDR metadata and BT.2020 signalling. Compile-tested only.
+- 2026-12-29, shield-a16-nvdec: cross-check of TegraDRM port against original nvhost code matched (8 cases, fake devices); HDR patch added to patches/.

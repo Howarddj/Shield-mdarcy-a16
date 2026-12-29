@@ -21,3 +21,4 @@
 - No Android userspace for TegraDRM NVDEC found on Lineage's Gerrit (commit-message search).
 - Lineage 6.12 drm/tegra: NVDEC, VIC and NVJPG define no address-register check (is_addr_reg).
 - TegraDRM uAPI has no engine clock control and no user-memory import.
+- Tegra210 display windows are 8-bit only; NVIDIA uses a YUV420 10-bit bypass (HDR.md).

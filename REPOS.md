@@ -4,12 +4,12 @@
 | [Howarddj/Shield-mdarcy-a16](https://github.com/Howarddj/Shield-mdarcy-a16) | Master tracking hub |
 | [Howarddj/shield-a16-nvdec](https://github.com/Howarddj/shield-a16-nvdec) | Kernel patches and decoder work |
 
-# Forks wanted (not created yet)
-| Upstream | Branch | For |
+# Forks
+| Fork | Branch | State |
 |---|---|---|
-| LineageOS/android_kernel_nvidia_kernel | lineage-23.2_6.12 | Kernel changes |
-| cyndis/vaapi-tegra-driver | default | Decoder starting point |
-| LineageOS/android_device_nvidia_tegra-common | lineage-23.2 | Enabling the Codec2 service |
+| [Howarddj/android_kernel_nvidia_kernel](https://github.com/Howarddj/android_kernel_nvidia_kernel) | shield-nvdec (from lineage-23.2_6.12) | NVDEC power fixes, 72eac19 |
+| [Howarddj/vaapi-tegra-driver](https://github.com/Howarddj/vaapi-tegra-driver) | default | Unchanged (49a56d3) |
+| [Howarddj/android_device_nvidia_tegra-common](https://github.com/Howarddj/android_device_nvidia_tegra-common) | lineage-23.2 | Unchanged (38177fe) |
 
 # Upstream sources used (branch lineage-23.2 unless noted)
 - LineageOS/android_device_nvidia_foster, t210-common, tegra-common, shield-common

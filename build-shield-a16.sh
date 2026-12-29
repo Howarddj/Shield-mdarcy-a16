@@ -38,6 +38,23 @@ repo sync -c -j4 --no-clone-bundle --no-tags || die "repo sync failed (rerun to 
 # shellcheck disable=SC1091
 source build/envsetup.sh
 breakfast foster || die "breakfast failed (device dependencies)"
+# --- kernel fixes (NVDEC power domain) ---
+# Applied on top of whatever Lineage kernel was synced; safe to rerun.
+kdir="$TOP/kernel/platform/kernel-6.12/vendor/nvidia/kernel"
+fork=https://github.com/Howarddj/android_kernel_nvidia_kernel
+[ -e "$kdir/.git" ] || die "kernel source not found in $kdir"
+git -C "$kdir" fetch -q "$fork" shield-nvdec || die "cannot fetch the patched kernel branch"
+for c in 77c7a33 72eac19; do
+    if git -C "$kdir" format-patch -1 --stdout "$c" | git -C "$kdir" apply --reverse --check >/dev/null 2>&1; then
+        echo "Kernel fix $c already present"
+    else
+        git -C "$kdir" cherry-pick "$c" || {
+            git -C "$kdir" cherry-pick --abort
+            die "kernel fix $c no longer applies to Lineage's kernel"
+        }
+    fi
+done
+
 # Downloads NVIDIA's own firmware packages listed in the trees and extracts the needed files.
 ./device/nvidia/foster/extract-files.sh || die "vendor file extraction failed"
 

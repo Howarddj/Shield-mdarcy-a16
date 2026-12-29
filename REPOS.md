@@ -8,7 +8,7 @@
 | Fork | Branch | State |
 |---|---|---|
 | [Howarddj/android_kernel_nvidia_kernel](https://github.com/Howarddj/android_kernel_nvidia_kernel) | shield-nvdec (from lineage-23.2_6.12) | NVDEC power fixes, 72eac19 |
-| [Howarddj/vaapi-tegra-driver](https://github.com/Howarddj/vaapi-tegra-driver) | default | Unchanged (49a56d3) |
+| [Howarddj/vaapi-tegra-driver](https://github.com/Howarddj/vaapi-tegra-driver) | shield | Build fix, ffd0133 |
 | [Howarddj/android_device_nvidia_tegra-common](https://github.com/Howarddj/android_device_nvidia_tegra-common) | lineage-23.2 | Unchanged (38177fe) |
 
 # Upstream sources used (branch lineage-23.2 unless noted)

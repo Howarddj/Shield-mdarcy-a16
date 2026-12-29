@@ -25,3 +25,4 @@
 - drm_hwcomposer HDR needs a plane colour pipeline and CRTC gamma LUT, which drm/tegra lacks (HDR.md).
 - 2026-12-29: ThaMichie/local_manifests shows NVDEC decode via Codec2 + envideo (TegraDRM) on Pixel C, Android 17. LineageOS 24.0 Tegra enables the FFmpeg Codec2 HAL (software only upstream). Earlier "no hardware decoder" statement is out of date.
 - Upscaler: on H.264/HEVC test clips the small networks gain only 0 to 0.4 dB PSNR over bicubic, whether trained on JPEG or codec damage (shield-a16-upscaler README, checked 2026-12-29).
+- Upscaler: a larger network is not the fix (about +0.1 dB at 5x the cost); FSR1 looks sharper than our models despite lower PSNR (checked 2026-12-29, a few crops, PC screen).

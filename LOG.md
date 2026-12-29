@@ -12,3 +12,4 @@
 - 2026-12-29, android_kernel_nvidia_kernel 4f8b8def3 (shield-hdr): HDR metadata and BT.2020 signalling. Compile-tested only.
 - 2026-12-29, shield-a16-nvdec: cross-check of TegraDRM port against original nvhost code matched (8 cases, fake devices); HDR patch added to patches/.
 - 2026-12-29, this repo: FIRST-BOOT.md and tests/ (on-device NVDEC check). Script dry-run with a stand-in adb only.
+- 2026-12-29, shield-a16-upscaler 2255346: new repo. Two small 2x luma networks, GLES 3.1 compute shaders, mpv shader, arm64 benchmark. Shaders match the models on Mesa llvmpipe (under 1 level in 255); arm64 build compiles. PSNR gain over bicubic on two photos is 0.1-0.5 dB. Never run on a Shield; speed unknown.

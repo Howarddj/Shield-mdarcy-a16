@@ -1,0 +1,21 @@
+# Findings (checked 2026-12-29)
+## Device and tree
+- `mdarcy` builds through the unified `foster` target. https://wiki.lineageos.org/devices/mdarcy/
+- Official foster downloads are still lineage-22.2 (Android 15). https://download.lineageos.org/foster
+- Dolby Vision and AI upscaling need a locked bootloader. https://xdaforums.com/t/rom-official-lineageos-for-the-shield-android-tv.3632652/page-44
+
+## Android 16 tree as it stands
+- 6.12 kernel, mesa/nouveau graphics, drm_hwcomposer.
+- No hardware video decoder is enabled for Android.
+- The 22.2 tree uses the 4.9 kernel with NVIDIA's nvgpu driver.
+
+## Kernel (android_kernel_nvidia_kernel, lineage-23.2_6.12, 23386fc)
+- NVDEC enabled for Tegra210 by commit 948c14c; the driver uses the TegraDRM uAPI, not V4L2.
+- Lacked the NVDEC-under-NVJPG power fix (upstream c6935858 and 4521950c). https://notcve.org/cve/CVE-2026-157421
+- drm/tegra has no HDR metadata property and no 10-bit plane formats.
+
+## Userspace
+- cyndis/vaapi-tegra-driver: MPEG2, very experimental H.264, no HEVC; last commit 2021.
+- averne's FFmpeg nvtegra series has HEVC, but for NVIDIA's nvmap/nvhost interfaces.
+- antevens/tegra-va-driver is for Jetson Orin, so not directly usable.
+- No Android userspace for TegraDRM NVDEC found on Lineage's Gerrit (commit-message search).

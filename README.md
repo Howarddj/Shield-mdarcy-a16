@@ -1,0 +1,14 @@
+# Shield-mdarcy-a16
+
+Master hub for running LineageOS 23.2 (Android 16, Android TV) on the NVIDIA Shield TV Pro 2019 (`mdarcy`),
+with hardware video decode, HDR, and Dolby Vision picture adjustments rendered to HDR10.
+
+True Dolby Vision output and AI upscaling are **not** goals: stock firmware provides them only with a locked bootloader.
+
+| File | Contents |
+|---|---|
+| [ROADMAP.md](ROADMAP.md) | Tasks and status |
+| [REPOS.md](REPOS.md) | Project repos, forks and upstream sources |
+| [FINDINGS.md](FINDINGS.md) | What has been checked, with sources |
+| [LOG.md](LOG.md) | Dated development log |
+| `build-shield-a16.sh` | Builds the unmodified tree; needs about 64 GB RAM+swap and 350 GB disk. Syntax-checked only |

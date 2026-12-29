@@ -1,0 +1,13 @@
+# Roadmap
+| # | Task | Status |
+|---|---|---|
+| 1 | NVDEC power domain under NVJPG (kernel) | Patched and part-compiled; untested on hardware |
+| 2 | Build the current tree and boot it on the Shield | Not started (needs the owner's PC and Shield) |
+| 3 | Confirm tegra-drm registers NVDEC and it powers up | Not started |
+| 4 | Userspace decoder over the TegraDRM uAPI | Not started |
+| 5 | HEVC Main/Main10 decode | Not started |
+| 6 | Codec2 service for Android apps | Not started |
+| 7 | HDR output in drm/tegra (10-bit formats, HDR metadata) | Not started |
+| 8 | Player using libplacebo for Dolby Vision reshaping, HDR10 output | Not started |
+
+Item 7 may also need changes in the display composer (drm_hwcomposer); not yet checked.

@@ -4,6 +4,7 @@
 # Dolby Vision and AI upscaling do NOT work on these images (both need a locked bootloader).
 # Usage: ./build-shield-a16.sh [source-dir]     (builds only, never flashes; run from a clone of the repo)
 #   SHIELD_ONLY=codec2       build just the video codec package, to find errors quickly
+#   SHIELD_SHALLOW=1         download source without history (less space). Set it on the first run.
 #   SHIELD_CODEC2=0          build without the hardware video codec
 #   SHIELD_GRALLOC=gbm_mesa  use the graphics allocator the codec was tested with (see CODEC2.md)
 #   SHIELD_REFERENCE=DIR     borrow git history from an existing Android tree (e.g. your Waydroid one) instead
@@ -32,6 +33,11 @@ python3 -I -c 'import mako, yaml' 2>/dev/null && command -v meson >/dev/null && 
 
 ref="${SHIELD_REFERENCE:-}"
 min_disk=350
+shallow="${SHIELD_SHALLOW:-0}"
+if [ "$shallow" = 1 ]; then
+    [ -z "$ref" ] || die "use SHIELD_SHALLOW or SHIELD_REFERENCE, not both"
+    min_disk=250      # estimate, not measured
+fi
 if [ -n "$ref" ]; then
     ref="$(realpath -e "$ref")" || die "SHIELD_REFERENCE does not exist"
     [ -d "$ref/.repo/project-objects" ] || die "$ref is not an Android source tree (no .repo/project-objects)"
@@ -53,8 +59,11 @@ fi
 
 # --- source ---
 cd "$TOP" || die "cannot enter $TOP"
-[ -d .repo ] || repo init -u https://github.com/LineageOS/android.git -b lineage-23.2 --git-lfs --no-clone-bundle ${ref:+--reference="$ref"} \
+[ -d .repo ] || repo init -u https://github.com/LineageOS/android.git -b lineage-23.2 --git-lfs --no-clone-bundle ${ref:+--reference="$ref"} $([ "$shallow" = 1 ] && echo --depth=1) \
     || die "repo init failed"
+if [ "$shallow" = 1 ] && [ "$(git --git-dir=.repo/manifests.git config repo.depth)" != 1 ]; then
+    echo "WARNING: this tree was first set up with history, so SHIELD_SHALLOW saves nothing here"
+fi
 mkdir -p .repo/local_manifests && cp "$here/codec2/shield-codec2.xml" .repo/local_manifests/ || die "cannot add local manifest"
 repo sync -c -j4 --no-clone-bundle --no-tags || die "repo sync failed (rerun to resume)"
 

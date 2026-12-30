@@ -27,3 +27,4 @@
 - Upscaler: on H.264/HEVC test clips the small networks gain only 0 to 0.4 dB PSNR over bicubic, whether trained on JPEG or codec damage (shield-a16-upscaler README, checked 2026-12-29).
 - Upscaler: a larger network is not the fix (about +0.1 dB at 5x the cost); FSR1 looks sharper than our models despite lower PSNR (checked 2026-12-29, a few crops, PC screen).
 - Upscaler: perceptual training improved sharpness but did not clearly beat FSR1 (checked 2026-12-29, PC only).
+- Upscaler: with GAN detail training the high level beats FSR1 on live-action test clips (LPIPS), not on animation (checked 2026-12-30, PC only).

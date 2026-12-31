@@ -3,6 +3,8 @@
 # Experimental: there are no official 23.2 builds for this device and this script has not been run end to end.
 # Dolby Vision and AI upscaling do NOT work on these images (both need a locked bootloader).
 # Usage: ./build-shield-a16.sh [source-dir]     (builds only, never flashes; run from a clone of the repo)
+# The first run asks where to build and remembers it (state/tree). Give a source-dir to change it.
+# Source, output and compiler cache all go in that folder; logs go in logs/ next to this script.
 #   SHIELD_ONLY=codec2       build just the video codec package, to find errors quickly
 #   SHIELD_SHALLOW=1         download source without history (less space). Set it on the first run.
 #   SHIELD_CODEC2=0          build without the hardware video codec
@@ -11,9 +13,29 @@
 #                            of downloading it again. DIR must then stay where it is, or this tree breaks.
 
 die() { echo "ERROR: $*" >&2; exit 1; }
-TOP="${1:-$HOME/android/lineage-23.2}"
 here="$(cd "$(dirname "$0")" && pwd)"
 [ -f "$here/codec2/apply-codec2.sh" ] || die "codec2/ not found next to this script; clone the whole repo"
+
+# --- where to build ---
+free_gb() { local p="$1"; while [ ! -d "$p" ]; do p="$(dirname "$p")"; done; df -BG --output=avail "$p" | tail -1 | tr -dc '0-9'; }
+TOP="${1:-}"
+[ -n "$TOP" ] || TOP="$(cat "$here/state/tree" 2>/dev/null)"
+if [ -z "$TOP" ]; then
+    def="$(dirname "$here")/lineage-23.2"
+    TOP="$def"
+    if [ -t 0 ]; then
+        echo "Where should the build go? Default: $def ($(free_gb "$def") GB free)"
+        read -r -p "Folder [Enter for the default]: " TOP
+        TOP="${TOP:-$def}"
+    fi
+fi
+TOP="$(realpath -m "${TOP/#\~/$HOME}")"
+case "$TOP/" in "$here/"*) die "the build folder can't be inside the project folder ($here)" ;; esac
+[[ "$TOP" != *[[:space:]]* ]] || die "the build folder path can't contain spaces: $TOP"
+mkdir -p "$here/state" "$here/logs" && printf '%s\n' "$TOP" > "$here/state/tree" || die "cannot write in $here"
+log="$here/logs/build-$(date +%Y%m%d-%H%M%S).log"
+exec > >(tee "$log") 2>&1
+echo "Building in $TOP (log: $log)"
 
 # --- preflight ---
 missing=()
@@ -44,8 +66,6 @@ if [ -n "$ref" ]; then
     [ ! -f "$ref/.repo/project-objects/LineageOS/android_build_make.git/shallow" ] \
         || die "$ref is a shallow checkout; it cannot be borrowed from"
     min_disk=250      # estimate: files and build output are not shared
-    # one capped compiler cache for both trees instead of two
-    [ -d "$ref/.ccache" ] && export CCACHE_DIR="${CCACHE_DIR:-$ref/.ccache}"
 fi
 min_disk="${MIN_FREE_GB:-$min_disk}"
 
@@ -111,10 +131,13 @@ done < <(find "$here/patches" -type f -name '*.patch' -printf '%h\n' | LC_ALL=C 
 "$here/codec2/apply-codec2.sh" "$TOP" || die "codec2 setup failed"
 
 # Downloads NVIDIA's own firmware packages listed in the trees and extracts the needed files.
-./device/nvidia/foster/extract-files.sh || die "vendor file extraction failed"
+mkdir -p "$TOP/.tmp" && TMPDIR="$TOP/.tmp" ./device/nvidia/foster/extract-files.sh || die "vendor file extraction failed"
 
 # --- build ---
-export USE_CCACHE=1 CCACHE_EXEC=/usr/bin/ccache
+export USE_CCACHE=1 CCACHE_EXEC=/usr/bin/ccache CCACHE_DIR="$TOP/.ccache"
+# one capped compiler cache for both trees when borrowing from another one
+[ -n "$ref" ] && [ -d "$ref/.ccache" ] && CCACHE_DIR="$ref/.ccache"
+mkdir -p "$CCACHE_DIR"
 ccache -M 50G >/dev/null
 if [ "${SHIELD_ONLY:-}" = codec2 ]; then
     [ "${SHIELD_CODEC2:-1}" != 0 ] || die "SHIELD_ONLY=codec2 needs the codec enabled"

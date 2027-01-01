@@ -4,6 +4,7 @@
 | [Howarddj/Shield-mdarcy-a16](https://github.com/Howarddj/Shield-mdarcy-a16) | Master tracking hub |
 | [Howarddj/shield-a16-nvdec](https://github.com/Howarddj/shield-a16-nvdec) | Kernel patches and decoder work |
 | [Howarddj/shield-a16-upscaler](https://github.com/Howarddj/shield-a16-upscaler) | Open AI video upscaler (prototype) |
+| [Howarddj/shield-mdarcy-aosp](https://github.com/Howarddj/shield-mdarcy-aosp) | Plain-AOSP build; `main` unrooted, `ksu` rooted |
 
 # Forks
 | Fork | Branch | State |

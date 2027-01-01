@@ -1,4 +1,10 @@
 # Development log
+## 2027-01-01 - shield-mdarcy-aosp split into standard and KernelSU branches
+- shield-mdarcy-aosp `main` ded8b5c is the unrooted build; `ksu` b4ada24 adds KernelSU in the kernel
+  and the TV manager (KernelSU fork 66ebde1) in the ROM; `build.sh` builds the manager if missing.
+- Tested: patches apply and switch between branches on test checkouts; shell syntax.
+  Untested: neither branch built since this change, and nothing booted.
+
 ## 2027-01-01 - KernelSU TV manager, safe-mode guard, Arch builds
 - Howarddj/KernelSU branch `tv` (9546067, from v3.3.2): TV launcher entry and banner, D-pad focus
   outline, navigation rail on TV, boot-loop safe mode in ksud, `build-manager.sh`.

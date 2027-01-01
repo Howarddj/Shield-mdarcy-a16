@@ -12,3 +12,6 @@
 | 9 | Open upscaler (shield-a16-upscaler): benchmark on Shield, hook video layers in SurfaceFlinger with detail levels and demo mode | Levels and demo done in shaders; not in the ROM |
 
 Item 7 may also need changes in the display composer (drm_hwcomposer); not yet checked.
+
+## KernelSU
+Built into the kernel; see KERNELSU.md. [compiled, untested on hardware]

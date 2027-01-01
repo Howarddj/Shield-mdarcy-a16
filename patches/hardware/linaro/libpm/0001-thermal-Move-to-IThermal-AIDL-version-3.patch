@@ -1,0 +1,85 @@
+From 238296cf25e87a2e330dbfffa879d40cae712369 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 12:58:29 +0000
+Subject: [PATCH] thermal: Move to IThermal AIDL version 3
+
+---
+ hal/thermal/src/Android.bp                      |  2 +-
+ hal/thermal/src/Thermal.cpp                     | 17 +++++++++++++++++
+ hal/thermal/src/Thermal.h                       |  5 +++++
+ ....hardware.thermal-service.linaro-generic.xml |  2 +-
+ 4 files changed, 24 insertions(+), 2 deletions(-)
+
+diff --git a/hal/thermal/src/Android.bp b/hal/thermal/src/Android.bp
+index c2569d9..ed0d287 100644
+--- a/hal/thermal/src/Android.bp
++++ b/hal/thermal/src/Android.bp
+@@ -43,7 +43,7 @@ cc_binary {
+         "libutils",
+ 	"libjsoncpp",
+ 	"libbinder_ndk",
+-	"android.hardware.thermal-V1-ndk",
++	"android.hardware.thermal-V3-ndk",
+     ],
+ 
+     header_libs: [
+diff --git a/hal/thermal/src/Thermal.cpp b/hal/thermal/src/Thermal.cpp
+index 93ef41d..cddfa5e 100644
+--- a/hal/thermal/src/Thermal.cpp
++++ b/hal/thermal/src/Thermal.cpp
+@@ -816,6 +816,23 @@ Thermal::Thermal(Looper *looper)
+ 		throw("Failed to add thermal file descriptor to the mainloop");
+ }
+ 
++ndk::ScopedAStatus Thermal::registerCoolingDeviceChangedCallbackWithType(
++	const std::shared_ptr<ICoolingDeviceChangedCallback>& /* in_callback */, CoolingType /* in_type */)
++{
++	return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++}
++
++ndk::ScopedAStatus Thermal::unregisterCoolingDeviceChangedCallback(
++	const std::shared_ptr<ICoolingDeviceChangedCallback>& /* in_callback */)
++{
++	return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++}
++
++ndk::ScopedAStatus Thermal::forecastSkinTemperature(int32_t /* forecastSeconds */, float* /* _aidl_return */)
++{
++	return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++}
++
+ }  // namespace linaro_generic
+ }  // namespace impl
+ }  // namespace thermal
+diff --git a/hal/thermal/src/Thermal.h b/hal/thermal/src/Thermal.h
+index 3bbfd32..3c2a61f 100644
+--- a/hal/thermal/src/Thermal.h
++++ b/hal/thermal/src/Thermal.h
+@@ -56,6 +56,11 @@ class Thermal : public LibThermal, public BnThermal {
+ 	ndk::ScopedAStatus registerThermalChangedCallbackWithType(const std::shared_ptr<IThermalChangedCallback>& in_callback, TemperatureType in_type) override;
+ 	ndk::ScopedAStatus unregisterThermalChangedCallback(const std::shared_ptr<IThermalChangedCallback>& in_callback) override;
+ 
++	// Added after V1. Cooling device callbacks and forecasts are not supported.
++	ndk::ScopedAStatus registerCoolingDeviceChangedCallbackWithType(const std::shared_ptr<ICoolingDeviceChangedCallback>& in_callback, CoolingType in_type) override;
++	ndk::ScopedAStatus unregisterCoolingDeviceChangedCallback(const std::shared_ptr<ICoolingDeviceChangedCallback>& in_callback) override;
++	ndk::ScopedAStatus forecastSkinTemperature(int32_t forecastSeconds, float* _aidl_return) override;
++
+ 	int handleThermalEvents(void);
+ 
+ 	Thermal(Looper *);
+diff --git a/hal/thermal/src/android.hardware.thermal-service.linaro-generic.xml b/hal/thermal/src/android.hardware.thermal-service.linaro-generic.xml
+index f13e928..4f08fd9 100644
+--- a/hal/thermal/src/android.hardware.thermal-service.linaro-generic.xml
++++ b/hal/thermal/src/android.hardware.thermal-service.linaro-generic.xml
+@@ -2,7 +2,7 @@
+ <manifest version="1.0" type="device">
+     <hal format="aidl">
+         <name>android.hardware.thermal</name>
+-        <version>1</version>
++        <version>3</version>
+         <interface>
+             <name>IThermal</name>
+             <instance>default</instance>
+-- 
+2.43.0
+

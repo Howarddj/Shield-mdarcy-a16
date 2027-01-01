@@ -32,3 +32,6 @@
 
 ## Foster tree lists modules the kernel lacks (2027-01-01)
 modules.mk lists max77620-restart and panel-jdi-58-1440-810; no driver for either is in Lineage lineage-23.2_6.12 or lineage-24.0_6.18, lineage-oot or tegra-build. Also rm31080a_ctrl and rm31080a_ts (Raydium touchscreen). Removed by patch. The TV has no built-in panel or touchscreen. Assumption, untested: restart is handled by PSCI firmware, so reboot and reboot-to-recovery need checking on the Shield.
+
+## Recovery partition size (2027-01-01)
+foster recovery.img limit is 26767360 bytes; the 23.2 build came to 26955776. Ramdisk is already XZ. nano_recovery removed; margin about 74 KB. If it overflows again, SATA and MTD modules in recovery are worth about 245 KB.

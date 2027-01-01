@@ -1,0 +1,27 @@
+From 4638e42c318211a9486dbedb1e2181d6c3c0fbc0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 13:00:46 +0000
+Subject: [PATCH] common: Leave nano out of recovery to fit the Shield recovery
+ partition
+
+---
+ config/common.mk | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/config/common.mk b/config/common.mk
+index 903fcd0..c03f4f2 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -175,8 +175,7 @@ PRODUCT_PACKAGES += \
+     setcap \
+     vim
+ 
+-PRODUCT_PACKAGES += \
+-    nano_recovery
++# nano_recovery left out: the Shield recovery partition (26767360 bytes) cannot hold it.
+ 
+ PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
+     system/bin/curl \
+-- 
+2.43.0
+

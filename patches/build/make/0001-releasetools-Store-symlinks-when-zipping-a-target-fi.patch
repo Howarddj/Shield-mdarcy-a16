@@ -1,0 +1,26 @@
+From 499238935a0ac2e504b5af6d24e6f7fc3ca56e14 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 16:22:21 +0000
+Subject: [PATCH] releasetools: Store symlinks when zipping a target-files
+ directory
+
+---
+ tools/releasetools/non_ab_ota.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/releasetools/non_ab_ota.py b/tools/releasetools/non_ab_ota.py
+index 2d1075e..463a189 100644
+--- a/tools/releasetools/non_ab_ota.py
++++ b/tools/releasetools/non_ab_ota.py
+@@ -599,7 +599,7 @@ def GenerateNonAbOtaPackage(target_file, output_file, source_file=None):
+       tmpfile = common.MakeTempFile(suffix=".zip")
+       os.unlink(tmpfile)
+       common.RunAndCheckOutput(
+-          ["zip", tmpfile, "-r", ".", "-0"], cwd=target_file)
++          ["zip", tmpfile, "-r", "-y", ".", "-0"], cwd=target_file)
+       assert zipfile.is_zipfile(tmpfile)
+       target_file = tmpfile
+ 
+-- 
+2.43.0
+

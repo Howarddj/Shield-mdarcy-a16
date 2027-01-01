@@ -1,0 +1,45 @@
+From d96a1caa385391363be9c945b0adf82d4d8c711d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 07:37:28 +0000
+Subject: [PATCH] modules: Drop Raydium touchscreen modules, not in the 6.12
+ kernel
+
+---
+ modules.mk | 12 ++----------
+ 1 file changed, 2 insertions(+), 10 deletions(-)
+
+diff --git a/modules.mk b/modules.mk
+index 57d6361..b576e9b 100644
+--- a/modules.mk
++++ b/modules.mk
+@@ -80,11 +80,6 @@ BOARD_VENDOR_KERNEL_MODULES_LOAD += \
+     hid-nvidia-shield \
+     hid-nvidia-shield-oot
+ 
+-# Raydium touchscreen
+-BOARD_VENDOR_KERNEL_MODULES_LOAD += \
+-    rm31080a_ctrl \
+-    rm31080a_ts
+-
+ # Copy to boot
+ BOOT_KERNEL_MODULES := \
+     system_heap.ko \
+@@ -203,13 +198,10 @@ endif
+ RECOVERY_KERNEL_MODULES := \
+     $(BOOT_KERNEL_MODULES) \
+     hid-nvidia-shield.ko \
+-    hid-nvidia-shield-oot.ko \
+-    rm31080a_ctrl.ko \
+-    rm31080a_ts.ko
++    hid-nvidia-shield-oot.ko
+ 
+ # Load in recovery
+ BOARD_RECOVERY_KERNEL_MODULES_LOAD := \
+     $(BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD) \
+     hid-nvidia-shield \
+-    hid-nvidia-shield-oot \
+-    rm31080a_ts
++    hid-nvidia-shield-oot
+-- 
+2.43.0
+

@@ -28,3 +28,4 @@
 - 2026-12-31, this repo (727aff5): owner ran SHIELD_ONLY=codec2 locally, com.android.hardware.media.c2.ffmpeg built (6562/6562, 58 min). Full image not yet built; nothing run on hardware.
 - 2026-12-31/2027-01-01, this repo: owner's full build compiled the kernel, then failed copying max77620-restart.ko and panel-jdi-58-1440-810.ko. Removed both from device/nvidia/foster modules.mk (patches/device/nvidia/foster). Tested: patch applies to aa1bf70. Not rebuilt; reboot on hardware untested.
 - 2027-01-01, this repo: build script skips NVIDIA vendor extraction when the trees' extract lists and scripts are unchanged. Tested with a stub extractor (first run, skip, change, forced failure); not in a real build.
+- 2027-01-01, this repo: second full build failed the same way on rm31080a_ctrl.ko/rm31080a_ts.ko (Raydium touchscreen); removed with patch 0002. Checked every module in foster modules.mk against the kernel sources: none left without a source. Not rebuilt.

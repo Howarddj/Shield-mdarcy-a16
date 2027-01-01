@@ -1,6 +1,6 @@
 # KernelSU on the Shield builds
 
-KernelSU v3.3.2 is built into the kernel by default (`patches-ksu/`). Build with `SHIELD_KSU=0 ./build-shield-a16.sh` to leave it out.
+KernelSU v3.3.2 is built into the kernel on this branch (`patches-ksu/`). The `main` branch builds without it.
 shield-mdarcy-aosp carries the same patches. The manager is our TV fork,
 https://github.com/Howarddj/KernelSU (branch `tv`). Nothing here has run on a Shield.
 

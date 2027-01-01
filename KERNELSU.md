@@ -1,6 +1,6 @@
 # KernelSU on the Shield builds
 
-KernelSU v3.3.2 is built into the 6.12 kernel (`patches/.../vendor/nvidia/kernel/0003` and `0004`).
+KernelSU v3.3.2 is optional and off by default. Build with `SHIELD_KSU=1 ./build-shield-a16.sh` to add it (`patches-ksu/`).
 shield-mdarcy-aosp carries the same patches. The manager is our TV fork,
 https://github.com/Howarddj/KernelSU (branch `tv`). Nothing here has run on a Shield.
 

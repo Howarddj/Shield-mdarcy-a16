@@ -17,3 +17,12 @@ True Dolby Vision output and AI upscaling are **not** goals: stock firmware prov
 | [CODEC2.md](CODEC2.md) | Hardware video codec: build and debug |
 | `build-shield-a16.sh` | Builds the unmodified tree; needs about 64 GB RAM+swap and 350 GB disk. Syntax-checked only |
 | `save-build.sh` | Copy the flashable files out of the build tree |
+
+## Branches
+| Branch | Build |
+|---|---|
+| `main` | Standard, no root |
+| `ksu` | Rooted: KernelSU in the kernel and the TV manager app (see KERNELSU.md there) |
+
+`git switch ksu` or `git switch main`, then run the build script. Both use the same build tree; after a
+switch the script saves the last finished build and clears the old images.

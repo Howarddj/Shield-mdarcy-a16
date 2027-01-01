@@ -139,31 +139,6 @@ while IFS= read -r dir; do
     done
 done < <(for set in "${sets[@]}"; do find "$set" -type f -name '*.patch' -printf '%h\n' | LC_ALL=C sort -u; done)
 
-# Trust the KernelSU manager you built yourself (made by build-manager.sh in your KernelSU fork).
-mk="${KSU_MANAGER_MK:-$HOME/.config/shield-ksu/manager.mk}"
-ksu="$TOP/kernel/platform/kernel-6.12/vendor/nvidia/kernel/drivers/kernelsu"
-if [ "${SHIELD_KSU:-1}" != 1 ]; then
-    echo "KernelSU: not included (SHIELD_KSU=0)"
-elif [ -f "$mk" ]; then
-    cp "$mk" "$ksu/manager.mk" || die "cannot copy $mk"
-    echo "KernelSU: trusting your manager ($mk)"
-else
-    rm -f "$ksu/manager.mk"
-    echo "KernelSU: no $mk, only the official manager will be trusted"
-fi
-
-# Put your TV manager in the ROM; it installs itself at first boot (see KERNELSU.md).
-apk="${KSU_MANAGER_APK:-$(dirname "$mk")/manager.apk}"
-kdst="$TOP/vendor/shield-ksu"
-if [ "${SHIELD_KSU:-1}" = 1 ] && [ -f "$mk" ] && [ -f "$apk" ]; then
-    mkdir -p "$kdst" && cp "$here"/ksu-manager/{product.mk,install.sh,shield-ksu.rc} "$kdst/" &&
-        cp "$apk" "$kdst/manager.bin" || die "cannot add the manager app"
-    echo "KernelSU: adding your manager app to the ROM ($apk)"
-else
-    rm -f "$kdst/product.mk"
-    echo "KernelSU: manager app not added to the ROM"
-fi
-
 # --- hardware video codec (Codec2) ---
 "$here/codec2/apply-codec2.sh" "$TOP" || die "codec2 setup failed"
 

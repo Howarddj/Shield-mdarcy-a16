@@ -19,6 +19,13 @@ It makes a signing key in `~/.config/shield-ksu/` (back it up, never commit it) 
 After flashing: `adb install -r <the APK build-manager.sh prints>`. It appears in the TV app row.
 Open it, check KernelSU is reported working, then reboot once.
 
+## Manager in the ROM
+Run `build-manager.sh` before building the ROM. The script then finds
+`~/.config/shield-ksu/manager.apk` and `manager.mk` and adds the app to the ROM (`ksu-manager/`).
+The kernel only accepts a manager under `/data/app`, so it is not a system app: an init job runs
+`pm install` after boot, and again if you uninstall it or flash a ROM with a different copy.
+Untested on hardware.
+
 ## Safe mode (disables all modules)
 - **Automatic (ours):** after 3 boots in a row that never finish, the next runs in safe mode.
   Power-cycle a stuck Shield three times, then let the fourth boot run. Interrupting three healthy

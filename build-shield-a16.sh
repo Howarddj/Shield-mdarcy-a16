@@ -153,6 +153,18 @@ else
     echo "KernelSU: no $mk, only the official manager will be trusted"
 fi
 
+# Put your TV manager in the ROM; it installs itself at first boot (see KERNELSU.md).
+apk="${KSU_MANAGER_APK:-$(dirname "$mk")/manager.apk}"
+kdst="$TOP/vendor/shield-ksu"
+if [ "${SHIELD_KSU:-1}" = 1 ] && [ -f "$mk" ] && [ -f "$apk" ]; then
+    mkdir -p "$kdst" && cp "$here"/ksu-manager/{product.mk,install.sh,shield-ksu.rc} "$kdst/" &&
+        cp "$apk" "$kdst/manager.bin" || die "cannot add the manager app"
+    echo "KernelSU: adding your manager app to the ROM ($apk)"
+else
+    rm -f "$kdst/product.mk"
+    echo "KernelSU: manager app not added to the ROM"
+fi
+
 # --- hardware video codec (Codec2) ---
 "$here/codec2/apply-codec2.sh" "$TOP" || die "codec2 setup failed"
 

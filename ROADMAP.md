@@ -14,4 +14,4 @@
 Item 7 may also need changes in the display composer (drm_hwcomposer); not yet checked.
 
 ## KernelSU
-Built into the kernel; see KERNELSU.md. [compiled, untested on hardware]
+Built into the kernel, with a TV manager fork; see KERNELSU.md. [compiled, untested on hardware]

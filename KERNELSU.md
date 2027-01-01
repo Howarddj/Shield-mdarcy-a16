@@ -1,21 +1,41 @@
 # KernelSU on the Shield builds
 
-KernelSU v3.3.2 (version 32767) is built into the 6.12 kernel by
-`patches/kernel/platform/kernel-6.12/vendor/nvidia/kernel/0003-*.patch`.
-shield-mdarcy-aosp carries the same patch. Untested on a Shield.
+KernelSU v3.3.2 is built into the 6.12 kernel (`patches/.../vendor/nvidia/kernel/0003` and `0004`).
+shield-mdarcy-aosp carries the same patches. The manager is our TV fork,
+https://github.com/Howarddj/KernelSU (branch `tv`). Nothing here has run on a Shield.
 
-## Build
-`git pull`, then run the build script as usual. A full image is needed the first time.
+## Order matters
+The kernel only trusts a manager signed with one certificate, so build the manager first.
 
-## After flashing
-1. Download the manager APK from https://github.com/tiann/KernelSU/releases/tag/v3.3.2
-2. `adb install <apk>`
-3. The manager has no TV launcher entry. Open it with
-   `adb shell monkey -p me.weishu.kernelsu -c android.intent.category.LAUNCHER 1`
-   A USB or Bluetooth mouse will likely be easier than the remote.
-4. It should report KernelSU as working, version 32767. Reboot once.
-5. To give adb shell root: Superuser tab, allow Shell, then `adb shell su -c id`.
+    sudo pacman -S --needed base-devel clang git curl unzip openssl rustup jdk21-openjdk
+    git clone -b tv https://github.com/Howarddj/KernelSU.git ksu-tv
+    cd ksu-tv && ./build-manager.sh
 
-## If a module causes a boot loop
-Do not count on the volume-key safe mode on a Shield. Keep the build's recovery
-and stock firmware to hand.
+It makes a signing key in `~/.config/shield-ksu/` (back it up, never commit it) and writes
+`manager.mk` there. Then `git pull` and run the ROM build script as usual; it says
+"KernelSU: trusting your manager". Without that file only the official manager is trusted.
+
+## Install
+After flashing: `adb install -r <the APK build-manager.sh prints>`. It appears in the TV app row.
+Open it, check KernelSU is reported working, then reboot once.
+
+## Safe mode (disables all modules)
+- **Automatic (ours):** after 3 boots in a row that never finish, the next runs in safe mode.
+  Power-cycle a stuck Shield three times, then let the fourth boot run. Interrupting three healthy
+  boots also triggers it. It lives in `ksud`, so it works once the manager has been opened.
+- **USB keyboard:** press its volume-down key 3 or more times while booting (KernelSU's own method;
+  whether the keyboard is ready early enough on a Shield is untested).
+- **adb:** `adb shell setprop persist.sys.safemode 1`, reboot; set it to 0 to leave.
+- **Recovery:** with adb in recovery and /data readable,
+  `adb shell touch /data/adb/modules/<id>/disable`.
+
+Limit: the automatic guard counts from the post-fs-data stage. A module that hangs the boot
+earlier than that (early SELinux rules) is not caught; use the keyboard or recovery.
+
+## Other ways considered
+| Method | Verdict |
+|---|---|
+| Remote or controller buttons | Bluetooth is not up that early |
+| HDMI-CEC volume keys | TVs normally keep volume to themselves |
+| A flag file on a USB stick | storage is mounted too late and needs new code in early boot |
+| Kernel command line flag | needs fastboot and a patched kernel; reflashing is no easier |

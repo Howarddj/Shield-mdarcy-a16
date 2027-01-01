@@ -1,4 +1,17 @@
 # Development log
+## 2027-01-01 - KernelSU TV manager, safe-mode guard, Arch builds
+- Howarddj/KernelSU branch `tv` (9546067, from v3.3.2): TV launcher entry and banner, D-pad focus
+  outline, navigation rail on TV, boot-loop safe mode in ksud, `build-manager.sh`.
+- Shield-mdarcy-a16 and shield-mdarcy-aosp: kernel patch 0004 (trust the manager named in
+  `manager.mk`) and the build-script step that copies it in.
+- Tested: `build-manager.sh` in an Arch container (APK v2-signed, leanback entry present);
+  shield-mdarcy-aosp `tools/build-kernel.sh` (Kleaf) in an Arch container with that key, success.
+  Boot-guard counting logic on the host.
+- Untested: anything on a Shield; the TV interface (no emulator); `build-shield-a16.sh` with these
+  changes (syntax check only); a full Android build.
+- The built Image.gz contains the manager key hash and not the official one.
+- Note: the kernel BTF step ran out of memory on an 8 GB machine while Gradle was also building.
+
 ## 2026-12-29
 - shield-a16-nvdec c870d6e: added the two upstream power-domain fixes. Applied to Lineage's kernel; driver object and a Tegra210 device tree compiled; not run on hardware.
 - Shield-mdarcy-a16: created roadmap, repo index, findings, this log, and added the build script (syntax-checked only).

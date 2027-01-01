@@ -9,6 +9,7 @@
 | Fork | Branch | State |
 |---|---|---|
 | [Howarddj/android_kernel_nvidia_kernel](https://github.com/Howarddj/android_kernel_nvidia_kernel) | shield-nvdec, shield-hdr | Not needed to build: NVDEC fixes are in patches/; HDR patch is in shield-a16-nvdec |
+| [Howarddj/KernelSU](https://github.com/Howarddj/KernelSU) | tv | KernelSU manager for TV, boot-loop safe mode, build-manager.sh |
 | [Howarddj/vaapi-tegra-driver](https://github.com/Howarddj/vaapi-tegra-driver) | shield | Build fix, ffd0133 |
 | [Howarddj/android_device_nvidia_tegra-common](https://github.com/Howarddj/android_device_nvidia_tegra-common) | lineage-23.2 | Unchanged (38177fe) |
 

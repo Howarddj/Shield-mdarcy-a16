@@ -128,6 +128,17 @@ while IFS= read -r dir; do
     done
 done < <(find "$here/patches" -type f -name '*.patch' -printf '%h\n' | LC_ALL=C sort -u)
 
+# Trust the KernelSU manager you built yourself (made by build-manager.sh in your KernelSU fork).
+mk="${KSU_MANAGER_MK:-$HOME/.config/shield-ksu/manager.mk}"
+ksu="$TOP/kernel/platform/kernel-6.12/vendor/nvidia/kernel/drivers/kernelsu"
+if [ -f "$mk" ]; then
+    cp "$mk" "$ksu/manager.mk" || die "cannot copy $mk"
+    echo "KernelSU: trusting your manager ($mk)"
+else
+    rm -f "$ksu/manager.mk"
+    echo "KernelSU: no $mk, only the official manager will be trusted"
+fi
+
 # --- hardware video codec (Codec2) ---
 "$here/codec2/apply-codec2.sh" "$TOP" || die "codec2 setup failed"
 

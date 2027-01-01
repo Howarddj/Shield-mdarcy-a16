@@ -1,0 +1,47 @@
+From e3dde9d6ce9d6641978ceef14cc9986bc2874a66 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 01:01:53 +0000
+Subject: [PATCH] modules: Drop two modules the 6.12 kernel does not have
+
+---
+ modules.mk | 4 ----
+ 1 file changed, 4 deletions(-)
+
+diff --git a/modules.mk b/modules.mk
+index 27ca929..57d6361 100644
+--- a/modules.mk
++++ b/modules.mk
+@@ -107,7 +107,6 @@ BOOT_KERNEL_MODULES := \
+     rtc-max77686.ko \
+     max77812-regulator.ko \
+     max8973-regulator.ko \
+-    max77620-restart.ko \
+     gpio-pca953x.ko \
+     tegra20-apb-dma.ko \
+     phy-tegra-xusb.ko \
+@@ -136,7 +135,6 @@ BOOT_KERNEL_MODULES := \
+     drm_dp_aux_bus.ko \
+     tegra-aconnect.ko \
+     tegra-drm.ko \
+-    panel-jdi-58-1440-810.ko \
+     pwm_bl.ko
+ 
+ ifeq ($(TARGET_TEGRA_TOS),trusty)
+@@ -183,14 +181,12 @@ BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := \
+     pwm-fan \
+     tegra-soctherm \
+     lm90 \
+-    max77620-restart \
+     tegra-aconnect \
+     sdhci-tegra \
+     ahci_tegra \
+     spi-nor \
+     mtdblock \
+     tegra-drm \
+-    panel-jdi-58-1440-810 \
+     pwm_bl \
+     tegra30-devfreq
+ 
+-- 
+2.43.0
+

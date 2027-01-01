@@ -29,3 +29,6 @@
 - Upscaler: perceptual training improved sharpness but did not clearly beat FSR1 (checked 2026-12-29, PC only).
 - Upscaler: with GAN detail training the high level beats FSR1 on live-action test clips (LPIPS), not on animation (checked 2026-12-30, PC only).
 - Upscaler: adding 141 camera clips gained little (about 0.1 to 0.5 dB, LPIPS 0.002-0.003 on unseen camera clips), so more footage alone is unlikely to give a visible step (checked 2026-12-30, PC only).
+
+## Foster tree lists modules the kernel lacks (2027-01-01)
+modules.mk lists max77620-restart and panel-jdi-58-1440-810; no driver for either is in Lineage lineage-23.2_6.12 or lineage-24.0_6.18, lineage-oot or tegra-build. Removed by patch. The TV has no built-in panel. Assumption, untested: restart is handled by PSCI firmware, so reboot and reboot-to-recovery need checking on the Shield.

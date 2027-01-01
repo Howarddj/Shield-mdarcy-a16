@@ -7,6 +7,7 @@
 # Source, output and compiler cache all go in that folder; logs go in logs/ next to this script.
 #   SHIELD_ONLY=codec2       build just the video codec package, to find errors quickly
 #   SHIELD_SHALLOW=1         download source without history (less space). Set it on the first run.
+#   SHIELD_EXTRACT=1         download and extract NVIDIA's files again
 #   SHIELD_CODEC2=0          build without the hardware video codec
 #   SHIELD_GRALLOC=gbm_mesa  use the graphics allocator the codec was tested with (see CODEC2.md)
 #   SHIELD_REFERENCE=DIR     borrow git history from an existing Android tree (e.g. your Waydroid one) instead
@@ -131,7 +132,16 @@ done < <(find "$here/patches" -type f -name '*.patch' -printf '%h\n' | LC_ALL=C 
 "$here/codec2/apply-codec2.sh" "$TOP" || die "codec2 setup failed"
 
 # Downloads NVIDIA's own firmware packages listed in the trees and extracts the needed files.
-mkdir -p "$TOP/.tmp" && TMPDIR="$TOP/.tmp" ./device/nvidia/foster/extract-files.sh || die "vendor file extraction failed"
+# That is several GB, so it is skipped unless the trees' extraction lists or scripts have changed.
+stamp="$TOP/vendor/nvidia/.shield-extracted"
+want="$(cat "$TOP"/device/nvidia/*/extract/* | sha256sum | cut -d' ' -f1)"
+if [ "${SHIELD_EXTRACT:-0}" != 1 ] && [ "$(cat "$stamp" 2>/dev/null)" = "$want" ]; then
+    echo "NVIDIA vendor files already extracted; skipping (SHIELD_EXTRACT=1 to redo)"
+else
+    rm -f "$stamp"
+    mkdir -p "$TOP/.tmp" && TMPDIR="$TOP/.tmp" ./device/nvidia/foster/extract-files.sh || die "vendor file extraction failed"
+    echo "$want" > "$stamp"
+fi
 
 # --- build ---
 export USE_CCACHE=1 CCACHE_EXEC=/usr/bin/ccache CCACHE_DIR="$TOP/.ccache"

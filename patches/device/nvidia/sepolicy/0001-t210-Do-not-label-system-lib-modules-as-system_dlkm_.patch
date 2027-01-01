@@ -1,0 +1,19 @@
+From 99954ce2003f760ac01ff95a1af59c138c300252 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 11:17:34 +0000
+Subject: [PATCH] t210: Do not label /system/lib/modules as system_dlkm_file
+
+---
+ t210/vendor/file_contexts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/t210/vendor/file_contexts b/t210/vendor/file_contexts
+index 5dd348c..f74a3b9 100644
+--- a/t210/vendor/file_contexts
++++ b/t210/vendor/file_contexts
+@@ -1 +1 @@
+-/system/lib/modules(/.*)?	u:object_r:system_dlkm_file:s0
++# /system/lib/modules keeps the default system label; Android 16 rejects system_dlkm_file on /system.
+-- 
+2.43.0
+

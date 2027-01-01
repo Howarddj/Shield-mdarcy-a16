@@ -155,7 +155,8 @@ if [ "${SHIELD_ONLY:-}" = codec2 ]; then
     echo "Codec package built. Run again without SHIELD_ONLY for the full image."
     exit 0
 fi
-brunch foster || die "build failed"
+# same as brunch, but -k keeps going after an error so one run reports as many as possible
+m -k bacon || die "build failed (search the log for FAILED)"
 
 out="$TOP/out/target/product/foster"
 echo

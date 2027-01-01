@@ -19,7 +19,8 @@ for f in "${files[@]}"; do
 done
 [ ! -f "$out/install/vbmeta_skip.img" ] || files+=("$out/install/vbmeta_skip.img")
 
-dest="${1:-$(dirname "$TOP")/builds/$(date -r "$zip" +%Y%m%d-%H%M)}"
+variant="$(cat "$TOP/out/.shield-variant" 2>/dev/null)" || variant=""
+dest="${1:-$(dirname "$TOP")/builds/$(date -r "$zip" +%Y%m%d-%H%M)${variant:+-$variant}}"
 mkdir -p "$dest"
 cp -p "${files[@]}" "$dest/"
 (cd "$dest" && sha256sum -- "${files[@]##*/}" > SHA256SUMS && sha256sum --quiet -c SHA256SUMS) || die "copy check failed"

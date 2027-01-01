@@ -7,7 +7,7 @@
 # Source, output and compiler cache all go in that folder; logs go in logs/ next to this script.
 #   SHIELD_ONLY=codec2       build just the video codec package, to find errors quickly
 #   SHIELD_SHALLOW=1         download source without history (less space). Set it on the first run.
-#   SHIELD_KSU=1             build KernelSU into the kernel (see KERNELSU.md)
+#   SHIELD_KSU=0             leave KernelSU out of the kernel (see KERNELSU.md)
 #   SHIELD_EXTRACT=1         download and extract NVIDIA's files again
 #   SHIELD_CODEC2=0          build without the hardware video codec
 #   SHIELD_GRALLOC=gbm_mesa  use the graphics allocator the codec was tested with (see CODEC2.md)
@@ -111,10 +111,10 @@ breakfast foster || die "breakfast failed (device dependencies)"
 # patches/<project path>/*.patch are applied to Lineage's own source, so no forks are needed.
 # Safe to rerun; a repo sync drops them again and this puts them back.
 [ -d "$here/patches" ] || die "patches/ not found next to this script; clone the whole repo"
-# KernelSU is off unless SHIELD_KSU=1. Its patches live in patches-ksu/.
+# KernelSU is on unless SHIELD_KSU=0. Its patches live in patches-ksu/.
 sets=("$here/patches")
 kproj=kernel/platform/kernel-6.12/vendor/nvidia/kernel
-if [ "${SHIELD_KSU:-0}" = 1 ]; then
+if [ "${SHIELD_KSU:-1}" = 1 ]; then
     sets+=("$here/patches-ksu")
 elif [ -e "$TOP/$kproj/drivers/kernelsu/Kconfig" ]; then
     echo "KernelSU: removing it from the kernel tree"
@@ -143,8 +143,8 @@ done < <(for set in "${sets[@]}"; do find "$set" -type f -name '*.patch' -printf
 # Trust the KernelSU manager you built yourself (made by build-manager.sh in your KernelSU fork).
 mk="${KSU_MANAGER_MK:-$HOME/.config/shield-ksu/manager.mk}"
 ksu="$TOP/kernel/platform/kernel-6.12/vendor/nvidia/kernel/drivers/kernelsu"
-if [ "${SHIELD_KSU:-0}" != 1 ]; then
-    echo "KernelSU: not included (SHIELD_KSU=1 to add it)"
+if [ "${SHIELD_KSU:-1}" != 1 ]; then
+    echo "KernelSU: not included (SHIELD_KSU=0)"
 elif [ -f "$mk" ]; then
     cp "$mk" "$ksu/manager.mk" || die "cannot copy $mk"
     echo "KernelSU: trusting your manager ($mk)"

@@ -14,4 +14,4 @@
 Item 7 may also need changes in the display composer (drm_hwcomposer); not yet checked.
 
 ## KernelSU
-Optional, off by default (`SHIELD_KSU=1`), with a TV manager fork; see KERNELSU.md. [compiled, untested on hardware]
+On by default (`SHIELD_KSU=0` leaves it out), with a TV manager fork; see KERNELSU.md. [compiled, untested on hardware]

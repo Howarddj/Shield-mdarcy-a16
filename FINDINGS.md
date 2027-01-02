@@ -36,3 +36,4 @@ modules.mk lists max77620-restart and panel-jdi-58-1440-810; no driver for eithe
 ## Recovery partition size (2027-01-01)
 foster recovery.img limit is 26767360 bytes; the 23.2 build came to 26955776. Ramdisk is already XZ. nano_recovery removed; margin about 74 KB. If it overflows again, SATA and MTD modules in recovery are worth about 245 KB.
 - Upscaler: Anime4K GAN S beats our High on LPIPS on the two test films and about ties on camera H.264, at about twice the arithmetic; the cause is not size alone or block design, so training recipe is the next thing to test (checked 2027-01-01, PC only).
+- Upscaler: training the High detail stage 10x longer (50k steps) made it worse than the shipped 5k on LPIPS and PSNR in almost every test; less pixel loss, sharper targets and more GAN weight did not clearly help; a 2x model beat shipped High on LPIPS only on Tears of Steel. Shorter detail runs are an untried idea (2027-01-02, RTX 4060, PC only).
